@@ -23,11 +23,20 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Show Flutter version
-        run: flutter --version
-
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Fix stale Flutter SDK path
+        run: |
+          FLUTTER_SDK="$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")"
+          ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' \
+            "$FLUTTER_SDK" "$ANDROID_SDK" \
+            > android/local.properties
+
+          echo "--- generated android/local.properties ---"
+          cat android/local.properties
 
       - name: Build debug APK
         run: flutter build apk --debug
